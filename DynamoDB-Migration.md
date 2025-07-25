@@ -86,10 +86,12 @@ restaurantId (PK) | totalScore | reviewCount | averageScore
 res1 | 100 | 10 | 10
 res2 | 6 | 10 | 0.6
 
+## Solution 2
+Use GSIs with minimum attributes and query the base table again for the full reviews.
+
 ## Data duplication vs fast fetches tradeoff consideration
 By having 3 GSIs our data will be duplicated 3 times.
 We will read more than we write, so having the data easily accessible and reducing the amount of reads to the table may be preferable.
-
 
 # Dynamo DB migration plan
 Because DynamoDB deals in JSON like MongoDB, moving the raw data between the two is relatively simple.
