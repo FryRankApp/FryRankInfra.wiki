@@ -4,6 +4,10 @@ We currently use MongoDB
 
 # Why DynamoDB?
 
+# Terminology
+PK = Partition Key
+SK = Sort Key
+GSI = Global Secondary Index
 
 # Dynamo DB structuring in relation to our current schema
 
