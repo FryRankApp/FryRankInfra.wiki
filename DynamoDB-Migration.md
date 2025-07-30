@@ -125,7 +125,7 @@ acc1 | 2024-08-10
 **GSI 3 - recent reviews** (SK: "ALL_REVIEWS", PK: timestamp)
 
 gsi_pk | review_id | timestamp
--- | -- | -- | --
+-- | -- | --
 "ALL_REVIEWS" | r1 | 2024-07-15
 "ALL_REVIEWS" | r4 | 2024-08-10
 
