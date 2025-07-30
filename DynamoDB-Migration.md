@@ -62,19 +62,13 @@ One consideration is to ensure that operations to reviews table also update the 
 See below for examples of what the tables and GSIs would look like:
 
 **Reviews Table**
-reviewId (PK) | restaurantId | accountId | timestamp | etc attributes
+restaurantId (PK) | accountId (SK) | timestamp | etc attributes
 -- | -- | -- | -- | --
-r1 | res1 | acc1 | 2024-07-15 |  
-r4 | res3 | acc1 | 2024-08-10 |  
-r2 | res2 | acc2 | 2024-07-18 |  
-r3 | res3 | acc3 | 2024-07-03 |  
+res1 | acc1 | 2024-07-15 |  
+res3 | acc1 | 2024-08-10 |  
+res2 | acc2 | 2024-07-18 |  
+res3 | acc3 | 2024-07-03 |  
 
-
-**GSI 1 - reviews for restaurant** (SK: restaurantID, PK: timestamp)
-restaurantId | timestamp | etc
--- | -- | --
-res3 | 2024-07-03 |  
-res3 | 2024-08-10 |  
 
 
 **GSI 2 - reviews for account** (SK: accountId, PK: timestamp)  
@@ -101,12 +95,12 @@ Use GSIs with minimum attributes and query the base table again for the full rev
 The tables and GSIs would look more like
 
 **Reviews Table**
-reviewId (PK) | restaurantId | accountId | timestamp | etc attributes
+restaurantId (PK) | accountId (SK) | timestamp | etc attributes
 -- | -- | -- | -- | --
-r1 | res1 | acc1 | 2024-07-15 |  
-r4 | res3 | acc1 | 2024-08-10 |  
-r2 | res2 | acc2 | 2024-07-18 |  
-r3 | res3 | acc3 | 2024-07-03 |  
+res1 | acc1 | 2024-07-15 |  
+res3 | acc1 | 2024-08-10 |  
+res2 | acc2 | 2024-07-18 |  
+res3 | acc3 | 2024-07-03 |  
 
 
 **GSI 1 - reviews for restaurant** (SK: restaurantID, PK: timestamp)
