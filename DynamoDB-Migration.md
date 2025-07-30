@@ -61,7 +61,7 @@ One consideration is to ensure that operations to reviews table also update the 
 
 See below for examples of what the tables and GSIs would look like:
 
-Reviews Table
+**Reviews Table**
 reviewId (PK) | restaurantId | accountId | timestamp | etc attributes
 -- | -- | -- | -- | --
 r1 | res1 | acc1 | 2024-07-15 |  
@@ -70,21 +70,26 @@ r2 | res2 | acc2 | 2024-07-18 |  
 r3 | res3 | acc3 | 2024-07-03 |  
 
 
-GSI 1 (SK: restaurantID, PK: timestamp)
+**GSI 1 - reviews for restaurant** (SK: restaurantID, PK: timestamp)
 restaurantId | timestamp | etc
 -- | -- | --
 res3 | 2024-07-03 |  
 res3 | 2024-08-10 |  
 
 
-GSI 2 (SK: accountId, PK: timestamp)  
+**GSI 2 - reviews for account** (SK: accountId, PK: timestamp)  
 accountId | timestamp | etc
 -- | -- | --
 acc1 | 2024-07-15 |  
 acc1 | 2024-08-10 |  
 
+**GSI 3 - recent reviews** (SK: "ALL_REVIEWS", PK: timestamp)
+gsi_pk | review_id | timestamp | etc
+-- | -- | -- | --
+"ALL_REVIEWS" | r1 | 2024-07-15 |  
+"ALL_REVIEWS" | r4 | 2024-08-10 |  
 
-Aggregation Table 
+**Aggregation Table** 
 restaurantId (PK) | totalScore | reviewCount | averageScore
 -- | -- | -- | --
 res1 | 100 | 10 | 10
@@ -93,9 +98,81 @@ res2 | 6 | 10 | 0.6
 ## Solution 2
 Use GSIs with minimum attributes and query the base table again for the full reviews.
 
-## Data duplication vs fast fetches tradeoff consideration
-By having 3 GSIs our data will be duplicated 3 times.
-We will read more than we write, so having the data easily accessible and reducing the amount of reads to the table may be preferable.
+The tables and GSIs would look more like
+
+**Reviews Table**
+reviewId (PK) | restaurantId | accountId | timestamp | etc attributes
+-- | -- | -- | -- | --
+r1 | res1 | acc1 | 2024-07-15 |  
+r4 | res3 | acc1 | 2024-08-10 |  
+r2 | res2 | acc2 | 2024-07-18 |  
+r3 | res3 | acc3 | 2024-07-03 |  
+
+
+**GSI 1 - reviews for restaurant** (SK: restaurantID, PK: timestamp)
+restaurantId | timestamp
+-- | --
+res3 | 2024-07-03
+res3 | 2024-08-10 
+
+
+**GSI 2 - reviews for account** (SK: accountId, PK: timestamp)  
+accountId | timestamp
+-- | --
+acc1 | 2024-07-15
+acc1 | 2024-08-10
+
+**GSI 3 - recent reviews** (SK: "ALL_REVIEWS", PK: timestamp)
+
+gsi_pk | review_id | timestamp
+-- | -- | -- | --
+"ALL_REVIEWS" | r1 | 2024-07-15
+"ALL_REVIEWS" | r4 | 2024-08-10
+
+**Aggregation Table **
+restaurantId (PK) | totalScore | reviewCount | averageScore
+-- | -- | -- | --
+res1 | 100 | 10 | 10
+res2 | 6 | 10 | 0.6
+
+## Solution Analysis
+We're trying to balance data duplication and fetches speed and cost. 
+
+Let's assume the following for the math below:
+1. A row in the reviews table takes up ~2 KB for the full row
+2. If we use the `INCLUDE` projection to only include the most basic attributes we can assume it takes ~0.2 KB 
+
+### Storage
+By having 3 GSIs our data will be duplicated a total of 3 times. We will read more than we write, so having the data easily accessible and reducing the amount of reads to the table may be preferable. However, this comes at a cost since we will also need to store 3x data, assuming review data takes ~2 KB, having 5 million reviews would result in around 10 GB which if we have 2 GSIs would be 30 GB. DynamoDB's free tier offers 25 GB for free so this is feasible even with the free tier in the near short term. Since we can always delete our GSI with projection type ALL and create a new one with limited scope later if we see ourselves approaching the limit. Another consideration is if we aggregate ~5 million reviews we probably would have other funding considerations other than our DB and also probably would have enough funds to justify keeping this for fast reads.
+
+### Read/Write
+[Write Capacity Units (WCUs) and Read Capacity Units (RCUs)](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html) are used to track workload on a table and the pricing is specified [here](https://aws.amazon.com/dynamodb/pricing/on-demand/). We're assuming we're using on demand pricing vs provisioned capacity since we don't have regular traffic for now.
+Every GSI write counts as a separate write meaning that if we have 2 KB row size we will write 6 KB each time to all GSIs. For around 100k writes per month and 1M reads the math is:
+
+From DynamoDB pricing: `0.625 per million write request units` - with each WRU being up to 1 KB, we would need 600K WRUs if we use `ALL` or 100K WRUs if we use `INCLUDE` 
+
+```
+Projection Type | Monthly GSI Write Cost
+-- | --
+ALL (2 KB) | ~$0.75 (600K WRU * $1.25/million writes)
+INCLUDE (0.2 KB) | ~$0.12 (100k WRU * $1.25/million writes)
+```
+And for reads:
+
+`ALL` - 1 query to read everything
+`INCLUDE` - 2 queries, 1 to read the key we need and another to query the actual data so 2x reads
+
+with 1 million read queries and each consistent read being up to 4KB we will need 1M RCUs per month for `ALL` and 2M for `INCLUDE`.
+
+From DynamoDB pricing: `$0.125 per million read request units`
+
+Projection Type | Monthly GSI Read Cost
+-- | --
+ALL (2 KB) | ~$0.12 (1M * 0.125/million reads)
+INCLUDE (0.2 KB) | ~$0.25 (2M * $0.125/million reads)
+
+### Conclusion
+All in all it doesn't seem to make a big difference for several millions of lines of data, the difference here is around half a dollar. With this in mind, it makes sense to start off with the ALL GSI for faster reads without having to query the database multiple times for the data we need even if this means that data is duplicated. We can then scale it down in the future if it becomes an issue by recreating the GSIs with only core attributes included.
 
 # Dynamo DB migration plan
 Because DynamoDB deals in JSON like MongoDB, moving the raw data between the two is relatively simple.
