@@ -151,12 +151,12 @@ Every GSI write counts as a separate write meaning that if we have 2 KB row size
 
 From DynamoDB pricing: `0.625 per million write request units` - with each WRU being up to 1 KB, we would need 600K WRUs if we use `ALL` or 100K WRUs if we use `INCLUDE` 
 
-```
+
 Projection Type | Monthly GSI Write Cost
 -- | --
 ALL (2 KB) | ~$0.75 (600K WRU * $1.25/million writes)
 INCLUDE (0.2 KB) | ~$0.12 (100k WRU * $1.25/million writes)
-```
+
 And for reads:
 
 `ALL` - 1 query to read everything
@@ -175,6 +175,8 @@ INCLUDE (0.2 KB) | ~$0.25 (2M * $0.125/million reads)
 All in all it doesn't seem to make a big difference for several millions of lines of data, the difference here is around half a dollar. With this in mind, it makes sense to start off with the ALL GSI for faster reads without having to query the database multiple times for the data we need even if this means that data is duplicated. We can then scale it down in the future if it becomes an issue by recreating the GSIs with only core attributes included.
 
 # Dynamo DB migration plan
-Because DynamoDB deals in JSON like MongoDB, moving the raw data between the two is relatively simple.
-
-Deprecate SSM Parameter store for MongoDB credentials.
+- Create DynamoDB using teraform in FryRankInfra and create an IAM role for lambda to assume with proper permissions.
+- For migrating the data between the two: There are some key differences such as how DYNAMODB has specific data types whereas MongoDB uses BSON. We might be able to make some custom scripts to do this.
+- Change FryRank Lambda code to call the new DB using a DynamoDB library
+- Deprecate SSM Parameter store for MongoDB credentials.
+- Deprecate MongoDB.
