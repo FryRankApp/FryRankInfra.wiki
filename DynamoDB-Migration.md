@@ -103,13 +103,6 @@ res2 | acc2 | 2024-07-18 |  
 res3 | acc3 | 2024-07-03 |  
 
 
-**GSI 1 - reviews for restaurant** (SK: restaurantID, PK: timestamp)
-restaurantId | timestamp
--- | --
-res3 | 2024-07-03
-res3 | 2024-08-10 
-
-
 **GSI 2 - reviews for account** (SK: accountId, PK: timestamp)  
 accountId | timestamp
 -- | --
