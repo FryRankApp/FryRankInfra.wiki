@@ -179,4 +179,4 @@ All in all it doesn't seem to make a big difference for several millions of line
 - For migrating the data between the two: There are some key differences such as how DYNAMODB has specific data types whereas MongoDB uses BSON. We might be able to make some custom scripts to do this.
 - Change FryRank Lambda code to call the new DB using a DynamoDB library
 - Deprecate SSM Parameter store for MongoDB credentials.
-- Deprecate MongoDB.
+- Deprecate MongoDB once FryRank stage and prod have been migrated to AWS.
