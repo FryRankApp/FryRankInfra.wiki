@@ -167,3 +167,8 @@ All in all it doesn't seem to make a big difference for several millions of line
 - Change FryRank Lambda code to call the new DB using a DynamoDB library
 - Deprecate SSM Parameter store for MongoDB credentials.
 - Deprecate MongoDB once FryRank stage and prod have been migrated to AWS.
+
+
+
+NOTES: 
+- Look to get a single table design to reduce reads.
