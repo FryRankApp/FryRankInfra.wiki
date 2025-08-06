@@ -61,6 +61,12 @@ One consideration is to ensure that operations to reviews table also update the 
 
 See below for examples of what the tables and GSIs would look like:
 
+1. Get all reviews for a given `restaurantId` in descending time order + Get average score for the restaurant
+- 
+2. Get all reviews for a given `accountId` in descending time order
+3. Get n recent reviews in descending time order
+4. Get average score for n restaurants
+
 **Rankings Table**
 restaurantId (PK) | type (SK) | accountId | timestamp | username | totalScore | reviewCount | averageScore | etc attributes
 -- | -- | -- | -- | -- | -- | -- | -- | --
@@ -68,8 +74,8 @@ res1 | REVIEW#acc1 | acc1 | 2024-07-15 | user1 | | | |
 res3 | REVIEW#acc1 | acc1 | 2024-08-10 | user1 | | | |
 res2 | REVIEW#acc2 | acc2 | 2024-07-18 | user2 | | | |
 res3 | REVIEW#acc3 | acc3 | 2024-07-03 | user3 | | | | 
-res1 | AGGREGATE | | | | 100 | 10 | 10
-res2 | AGGREGATE | | | | 6 | 10 | 0.6
+res1 | AGGREGATE | | AGGREGATE | | 100 | 10 | 10
+res2 | AGGREGATE | | AGGREGATE | | 6 | 10 | 0.6
 
 **User Table**
 
