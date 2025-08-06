@@ -61,29 +61,38 @@ One consideration is to ensure that operations to reviews table also update the 
 
 See below for examples of what the tables and GSIs would look like:
 
-**Reviews Table**
-restaurantId (PK) | accountId (SK) | timestamp | etc attributes
--- | -- | -- | -- | --
-res1 | acc1 | 2024-07-15 |  
-res3 | acc1 | 2024-08-10 |  
-res2 | acc2 | 2024-07-18 |  
-res3 | acc3 | 2024-07-03 |  
+**Rankings Table**
+restaurantId (PK) | accountId (SK) | timestamp | username | etc attributes
+-- | -- | -- | -- | -- | --
+res1 | acc1 | 2024-07-15 | user1
+res3 | acc1 | 2024-08-10 | user1
+res2 | acc2 | 2024-07-18 | user2
+res3 | acc3 | 2024-07-03 | user3
+
+res1 | 100 | 10 | 10
+res2 | 6 | 10 | 0.6
+
+**User Table**
 
 
+entityID (PK) | | type
+restaurant_id  | | "RESTAURANT"
+review_id | | "REVIEW"
 
-**GSI 2 - reviews for account** (SK: accountId, PK: timestamp)  
+
+**GSI 1 - reviews for account** (PK: accountId, SK: timestamp)  
 accountId | timestamp | etc
 -- | -- | --
 acc1 | 2024-07-15 |  
 acc1 | 2024-08-10 |  
 
-**GSI 3 - recent reviews** (SK: "ALL_REVIEWS", PK: timestamp)
-gsi_pk | review_id | timestamp | etc
+**GSI 2 - recent reviews** (PK: "ALL_REVIEWS", SK: timestamp)
+type | review_id | timestamp | etc
 -- | -- | -- | --
-"ALL_REVIEWS" | r1 | 2024-07-15 |  
-"ALL_REVIEWS" | r4 | 2024-08-10 |  
+"REVIEW" | r1 | 2024-07-15 |  
+"REVIEW" | r4 | 2024-08-10 |
 
-**Aggregation Table** 
+**Aggregation Table** (remove this)
 restaurantId (PK) | totalScore | reviewCount | averageScore
 -- | -- | -- | --
 res1 | 100 | 10 | 10
