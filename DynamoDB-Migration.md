@@ -61,8 +61,30 @@ One consideration is to ensure that operations to reviews table also update the 
 
 See below for examples of what the tables and GSIs would look like:
 
+These are our current use cases as well as a quick writeup on what GSI + query we would use for sanity check:
 1. Get all reviews for a given `restaurantId` in descending time order + Get average score for the restaurant
-- 
+    - For Reviews: Use GSI2 with 
+    ```
+    {
+      "TableName": "RankingsTable",
+      "IndexName": "GSI2",
+      "KeyConditionExpression": "restaurantId = <restaurantId>",
+      "ExpressionAttributeValues": {
+        "<restaurantId>": { "S": "res1" }
+      },
+      "ScanIndexForward": false
+    }
+    ```
+    - For Aggregate use main table with
+    ```
+    {
+      "TableName": "RankingsTable",
+      "Key": {
+        "restaurantId": { "S": "res1" },
+        "type": { "S": "AGGREGATE" }
+      }
+    }
+    ```
 2. Get all reviews for a given `accountId` in descending time order
 3. Get n recent reviews in descending time order
 4. Get average score for n restaurants
@@ -91,13 +113,13 @@ accountId | timestamp | etc
 acc1 | 2024-07-15 |  
 acc1 | 2024-08-10 |  
 
-**GSI 3 - reviews for restaurant in descending time order** (PK: restaurant_id SK: timestamp)
+**GSI 2 - reviews for restaurant in descending time order** (PK: restaurant_id SK: timestamp)
 restaurant_id| timestamp | etc
 -- | -- | --
 res1 | 2024-07-15 |  
 res2 | 2024-08-10 | 
 
-**GSI 2 - recent reviews** (PK: "ALL_REVIEWS", SK: timestamp)
+**GSI 3 - recent reviews** (PK: "ALL_REVIEWS", SK: timestamp)
 type | review_id | timestamp | etc
 -- | -- | -- | --
 "REVIEW" | r1 | 2024-07-15 |  
