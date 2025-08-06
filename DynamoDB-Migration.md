@@ -62,15 +62,14 @@ One consideration is to ensure that operations to reviews table also update the 
 See below for examples of what the tables and GSIs would look like:
 
 **Rankings Table**
-restaurantId (PK) | accountId (SK) | timestamp | username | etc attributes
--- | -- | -- | -- | -- | --
-res1 | acc1 | 2024-07-15 | user1
-res3 | acc1 | 2024-08-10 | user1
-res2 | acc2 | 2024-07-18 | user2
-res3 | acc3 | 2024-07-03 | user3
-
-res1 | 100 | 10 | 10
-res2 | 6 | 10 | 0.6
+restaurantId (PK) | type (SK) | accountId | timestamp | username | totalScore | reviewCount | averageScore | etc attributes
+-- | -- | -- | -- | -- | -- | -- | -- | --
+res1 | REVIEW#acc1 | acc1 | 2024-07-15 | user1 | | | | 
+res3 | REVIEW#acc1 | acc1 | 2024-08-10 | user1 | | | |
+res2 | REVIEW#acc2 | acc2 | 2024-07-18 | user2 | | | |
+res3 | REVIEW#acc3 | acc3 | 2024-07-03 | user3 | | | | 
+res1 | AGGREGATE | | | | 100 | 10 | 10
+res2 | AGGREGATE | | | | 6 | 10 | 0.6
 
 **User Table**
 
@@ -85,6 +84,12 @@ accountId | timestamp | etc
 -- | -- | --
 acc1 | 2024-07-15 |  
 acc1 | 2024-08-10 |  
+
+**GSI 3 - reviews for restaurant in descending time order** (PK: restaurant_id SK: timestamp)
+restaurant_id| timestamp | etc
+-- | -- | --
+res1 | 2024-07-15 |  
+res2 | 2024-08-10 | 
 
 **GSI 2 - recent reviews** (PK: "ALL_REVIEWS", SK: timestamp)
 type | review_id | timestamp | etc
