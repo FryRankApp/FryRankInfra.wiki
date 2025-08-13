@@ -119,14 +119,14 @@ These are our current use cases as well as a quick writeup on what GSI + query w
     ```
 
 **Rankings Table**
-restaurantId (PK) | type | accountId | timestamp (SK) | username | totalScore | reviewCount | averageScore | etc attributes
--- | -- | -- | -- | -- | -- | -- | -- | --
-res1 | REVIEW#acc1 | acc1 | 2024-07-15 | user1 | | | | 
-res3 | REVIEW#acc1 | acc1 | 2024-08-10 | user1 | | | |
-res2 | REVIEW#acc2 | acc2 | 2024-07-18 | user2 | | | |
-res3 | REVIEW#acc3 | acc3 | 2024-07-03 | user3 | | | | 
-res1 | AGGREGATE | | AGGREGATE | | 100 | 10 | 10
-res2 | AGGREGATE | | AGGREGATE | | 6 | 10 | 0.6
+restaurantId (PK) | timestamp (SK)| accountId | username | totalScore | reviewCount | averageScore | etc attributes
+-- | -- | -- | -- | -- | -- | -- | --
+res1 | 2024-07-15 | acc1 | user1 | | | | 
+res3 | 2024-08-10 | acc1 | user1 | | | |
+res2 | 2024-07-18 | acc2 | user2 | | | |
+res3 | 2024-07-03 | acc3 | user3 | | | | 
+res1 | AGGREGATE | | | 100 | 10 | 10
+res2 | AGGREGATE | | | 6 | 10 | 0.6
 
 **User Table**
 
