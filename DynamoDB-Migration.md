@@ -63,26 +63,15 @@ See below for examples of what the tables and GSIs would look like:
 
 These are our current use cases as well as a quick writeup on what GSI + query we would use for sanity check:
 1. Get all reviews for a given `restaurantId` in descending time order + Get average score for the restaurant
-    - For Reviews: Use GSI2 with 
+    - Use main table with 
     ```
     {
       "TableName": "RankingsTable",
-      "IndexName": "GSI2",
       "KeyConditionExpression": "restaurantId = <restaurantId>",
       "ExpressionAttributeValues": {
         "<restaurantId>": { "S": "res1" }
       },
       "ScanIndexForward": false
-    }
-    ```
-    - For Aggregate use main table with
-    ```
-    {
-      "TableName": "RankingsTable",
-      "Key": {
-        "restaurantId": { "S": "res1" },
-        "type": { "S": "AGGREGATE" }
-      }
     }
     ```
 2. Get all reviews for a given `accountId` in descending time order
@@ -130,7 +119,7 @@ These are our current use cases as well as a quick writeup on what GSI + query w
     ```
 
 **Rankings Table**
-restaurantId (PK) | type (SK) | accountId | timestamp | username | totalScore | reviewCount | averageScore | etc attributes
+restaurantId (PK) | type | accountId | timestamp (SK) | username | totalScore | reviewCount | averageScore | etc attributes
 -- | -- | -- | -- | -- | -- | -- | -- | --
 res1 | REVIEW#acc1 | acc1 | 2024-07-15 | user1 | | | | 
 res3 | REVIEW#acc1 | acc1 | 2024-08-10 | user1 | | | |
@@ -140,12 +129,6 @@ res1 | AGGREGATE | | AGGREGATE | | 100 | 10 | 10
 res2 | AGGREGATE | | AGGREGATE | | 6 | 10 | 0.6
 
 **User Table**
-
-
-entityID (PK) | | type
-restaurant_id  | | "RESTAURANT"
-review_id | | "REVIEW"
-
 
 **GSI 1 - reviews for account** (PK: accountId, SK: timestamp)  
 accountId | timestamp | etc
