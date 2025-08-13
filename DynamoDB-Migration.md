@@ -119,14 +119,14 @@ These are our current use cases as well as a quick writeup on what GSI + query w
     ```
 
 **Rankings Table**
-restaurantId (PK) | timestamp (SK)| accountId | username | totalScore | reviewCount | averageScore | etc attributes
--- | -- | -- | -- | -- | -- | -- | --
-res1 | 2024-07-15 | acc1 | user1 | | | | 
-res3 | 2024-08-10 | acc1 | user1 | | | |
-res2 | 2024-07-18 | acc2 | user2 | | | |
-res3 | 2024-07-03 | acc3 | user3 | | | | 
-res1 | AGGREGATE | | | 100 | 10 | 10
-res2 | AGGREGATE | | | 6 | 10 | 0.6
+restaurantId (PK) | timestamp (SK) | isReview | accountId | username | totalScore | reviewCount | averageScore | etc attributes
+-- | -- | -- | -- | -- | -- | -- | -- | --
+res1 | 2024-07-15 | true | acc1 | user1 | | | | 
+res3 | 2024-08-10 | true | acc1 | user1 | | | |
+res2 | 2024-07-18 | true | acc2 | user2 | | | |
+res3 | 2024-07-03 | true | acc3 | user3 | | | | 
+res1 | AGGREGATE | | | | 100 | 10 | 10
+res2 | AGGREGATE | | | | 6 | 10 | 0.6
 
 **User Table**
 
@@ -174,12 +174,12 @@ accountId | timestamp
 acc1 | 2024-07-15
 acc1 | 2024-08-10
 
-**GSI 3 - recent reviews** (SK: "ALL_REVIEWS", PK: timestamp)
+**GSI 3 - recent reviews** (SK: timestamp, PK: isReview)
 
-gsi_pk | review_id | timestamp
+isReview | review_id | timestamp
 -- | -- | --
-"ALL_REVIEWS" | r1 | 2024-07-15
-"ALL_REVIEWS" | r4 | 2024-08-10
+true | r1 | 2024-07-15
+true | r4 | 2024-08-10
 
 **Aggregation Table **
 restaurantId (PK) | totalScore | reviewCount | averageScore
