@@ -86,8 +86,48 @@ These are our current use cases as well as a quick writeup on what GSI + query w
     }
     ```
 2. Get all reviews for a given `accountId` in descending time order
+    - Use GSI1 with
+    ```
+    {
+      "TableName": "RankingsTable",
+      "IndexName": "GSI1",
+      "KeyConditionExpression": "accountId = <accountId>",
+      "ExpressionAttributeValues": {
+        "<accountId>": { "S": "acc123" }
+      },
+      "ScanIndexForward": false
+    }
+    ```
 3. Get n recent reviews in descending time order
+    - Use GSI3 with
+    ```
+    {
+      "TableName": "RankingsTable",
+      "IndexName": "GSI3",
+      "KeyConditionExpression": "staticPK = :all",
+      "ExpressionAttributeValues": {
+        ":all": { "S": "ALL_REVIEWS" }
+      },
+      "ScanIndexForward": false,
+      "Limit": 10
+    }
+    ```
 4. Get average score for n restaurants
+    - Use main table
+    ```
+    {
+      "RequestItems": {
+        "RankingsTable": {
+          "Keys": [
+            { "restaurantId": { "S": "res1" }, "type": { "S": "AGGREGATE" } },
+            { "restaurantId": { "S": "res2" }, "type": { "S": "AGGREGATE" } },
+            { "restaurantId": { "S": "res3" }, "type": { "S": "AGGREGATE" } },
+            ...
+          ]
+        }
+      }
+    }
+    ```
 
 **Rankings Table**
 restaurantId (PK) | type (SK) | accountId | timestamp | username | totalScore | reviewCount | averageScore | etc attributes
