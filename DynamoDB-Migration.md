@@ -142,11 +142,11 @@ restaurant_id| timestamp | etc
 res1 | 2024-07-15 |  
 res2 | 2024-08-10 | 
 
-**GSI 3 - recent reviews** (PK: "ALL_REVIEWS", SK: timestamp)
-type | review_id | timestamp | etc
+**GSI 3 - recent reviews** (PK: "isReview", SK: timestamp)
+isReview | reviewId | timestamp | etc
 -- | -- | -- | --
-"REVIEW" | r1 | 2024-07-15 |  
-"REVIEW" | r4 | 2024-08-10 |
+true | r1 | 2024-07-15 |  
+true | r4 | 2024-08-10 |
 
 **Aggregation Table** (remove this)
 restaurantId (PK) | totalScore | reviewCount | averageScore
