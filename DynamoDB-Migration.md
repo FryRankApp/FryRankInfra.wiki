@@ -118,15 +118,17 @@ These are our current use cases as well as a quick writeup on what GSI + query w
     }
     ```
 
+We want to have identifier as SK because we want to enforce uniqueness of a review for a specific restaurant by a specific user. This way, if the user creates another review for the same restaurant, it'll overwrite their previous review instead of making a new entry.
+
 **Rankings Table**
-restaurantId (PK) | timestamp (SK) | isReview | accountId | username | totalScore | reviewCount | averageScore | etc attributes
+restaurantId (PK) | identifier (SK) | timestamp | isReview | accountId | username | totalScore | reviewCount | averageScore | etc attributes
 -- | -- | -- | -- | -- | -- | -- | -- | --
-res1 | 2024-07-15 | true | acc1 | user1 | | | | 
-res3 | 2024-08-10 | true | acc1 | user1 | | | |
-res2 | 2024-07-18 | true | acc2 | user2 | | | |
-res3 | 2024-07-03 | true | acc3 | user3 | | | | 
-res1 | AGGREGATE | | | | 100 | 10 | 10
-res2 | AGGREGATE | | | | 6 | 10 | 0.6
+res1 | acc1 | 2024-07-15 | true | acc1 | user1 | | | | 
+res3 | acc1 | 2024-08-10 | true | acc1 | user1 | | | |
+res2 | acc2 | 2024-07-18 | true | acc2 | user2 | | | |
+res3 | acc3 | 2024-07-03 | true | acc3 | user3 | | | | 
+res1 | AGGREGATE | AGGREGATE | | | | 100 | 10 | 10
+res2 | AGGREGATE | AGGREGATE | | | | 6 | 10 | 0.6
 
 **User Table**
 
