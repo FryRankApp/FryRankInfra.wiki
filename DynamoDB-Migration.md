@@ -122,7 +122,7 @@ We want to have identifier as SK because we want to enforce uniqueness of a revi
 
 **Rankings Table**
 restaurantId (PK) | identifier (SK) | timestamp | isReview | accountId | username | totalScore | reviewCount | averageScore | etc attributes
--- | -- | -- | -- | -- | -- | -- | -- | --
+-- | -- | -- | -- | -- | -- | -- | -- | -- | --
 res1 | acc1 | 2024-07-15 | true | acc1 | user1 | | | | 
 res3 | acc1 | 2024-08-10 | true | acc1 | user1 | | | |
 res2 | acc2 | 2024-07-18 | true | acc2 | user2 | | | |
